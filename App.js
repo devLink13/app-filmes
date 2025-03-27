@@ -1,12 +1,42 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { SafeAreaView, StyleSheet, Text, View, FlatList, Modal } from 'react-native';
+
+// importando API
+import api from './src/services/api'; // importação do arquivo da api
+
+// importando componentes próprios
+import Filmes from './src/Filmes';
 
 export default function App() {
+
+  const [filmes, setFilmes] = useState([]);
+
+  useEffect(() => {
+
+    async function loadFilms() {
+      const response = await api.get('r-api/?api=filmes');
+
+      //console.log(response.data);
+      setFilmes(response.data);
+    }
+
+    loadFilms();
+
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaView>
+      <View style={styles.header}>
+        <Text style={styles.title}>CineHome - Filmes em casa.</Text>
+      </View>
+      <FlatList
+        data={filmes}
+        keyExtractor={item => String(item.id)}
+        renderItem={({ item }) => <Filmes data={item} />}
+      />
+     
+
+    </SafeAreaView>
   );
 }
 
@@ -17,4 +47,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  header: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 60,
+    backgroundColor: 'green',
+  },
+  title: {
+    fontSize: 25,
+    color: '#fff'
+  }
 });
